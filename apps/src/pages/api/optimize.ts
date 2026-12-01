@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
-import OpenAI from 'openai';
 import { createClient } from '@supabase/supabase-js';
+import { getLLM, SITE_URL } from '../../lib/llm';
 
 type OptimizeJob = {
   id: string;
@@ -171,8 +171,8 @@ export const POST: APIRoute = async ({ request }) => {
   const toolType = body.toolType || 'midjourney';
   const systemPrompt = SYSTEM_PROMPTS[toolType] ?? SYSTEM_PROMPTS.midjourney;
 
-  const apiKey = import.meta.env.OPENAI_API_KEY;
-  if (!apiKey) return json({ error: 'Server not configured' }, 500);
+  const llm = getLLM();
+  if (!llm) return json({ error: 'Server not configured' }, 500);
 
   // Grok spicy (and its image variant) go through OpenRouter / ~x-ai/grok-latest
   const isGrokSpicy = toolType === 'grok-spicy' || toolType === 'grok-spicy-image';
@@ -194,7 +194,6 @@ export const POST: APIRoute = async ({ request }) => {
 
   const doOptimize = async () => {
     try {
-      const openai = new OpenAI({ apiKey });
       const USER_MESSAGES: Record<string, string> = {
       midjourney: `<prompt>${prompt}</prompt> Act as a midjourney prompt expert. Add details and appropriate parameters to create a digital art masterpiece to the following <prompt>. Output the new prompt only. Do not output any tags or anything else.`,
       cursor: `Transform this coding task into a structured Cursor AI prompt that produces error-free, working code:\n\n${prompt}\n\nOutput only the improved prompt.`,
@@ -237,7 +236,7 @@ export const POST: APIRoute = async ({ request }) => {
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${grokSpicyKey}`,
-          'HTTP-Referer': 'https://midjourney-prompt-generator.eu',
+          'HTTP-Referer': SITE_URL,
           'X-Title': 'Midjourney Prompt Generator',
         },
         body: JSON.stringify({
@@ -256,14 +255,13 @@ export const POST: APIRoute = async ({ request }) => {
       const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
       optimized = data.choices?.[0]?.message?.content?.trim() || prompt;
     } else {
-      const openai = new OpenAI({ apiKey });
-      const completion = await openai.chat.completions.create({
-        model: 'gpt-5.4-nano',
+      const completion = await llm.client.chat.completions.create({
+        model: llm.model('gpt-5.4-nano'),
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userMessage },
         ],
-        max_completion_tokens: 2000,
+        ...llm.maxTokens(2000),
       });
       optimized = completion.choices[0]?.message?.content?.trim() || prompt;
     }
