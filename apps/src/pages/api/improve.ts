@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import OpenAI from 'openai';
+import { getLLM } from '../../lib/llm';
 
 export const prerender = false;
 
@@ -89,13 +89,12 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     return json({ error: 'Prompt too long (max 4000 chars)' }, 400, headers);
   }
 
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) return json({ error: 'Server not configured' }, 500, headers);
+  const llm = getLLM();
+  if (!llm) return json({ error: 'Server not configured' }, 500, headers);
 
   try {
-    const openai = new OpenAI({ apiKey });
-    const completion = await openai.chat.completions.create({
-      model: 'gpt-5-nano',
+    const completion = await llm.client.chat.completions.create({
+      model: llm.model('gpt-5-nano'),
       messages: [
         {
           role: 'system',
@@ -110,6 +109,6 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       completion.choices[0]?.message?.content?.trim() || prompt;
     return json({ improved }, 200, headers);
   } catch (err: any) {
-    return json({ error: err?.message || 'OpenAI error' }, 502, headers);
+    return json({ error: err?.message || 'Generation failed' }, 502, headers);
   }
 };

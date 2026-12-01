@@ -53,7 +53,7 @@ cp .env.example .env
 4. Fill in your environment variables in `.env`:
 - `VITE_SUPABASE_URL`: Your Supabase project URL
 - `VITE_SUPABASE_ANON_KEY`: Your Supabase anonymous key
-- `VITE_OPENAI_API_KEY`: Your OpenAI API key
+- `OPENROUTER_API_KEY`: Your OpenRouter API key (server-side; `OPENAI_API_KEY` is an optional fallback)
 - `VITE_IMAGEKIT_PUBLIC_KEY`: Your ImageKit public key
 - `VITE_IMAGEKIT_PRIVATE_KEY`: Your ImageKit private key
 - `VITE_IMAGEKIT_URL_ENDPOINT`: Your ImageKit URL endpoint

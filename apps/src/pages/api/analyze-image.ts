@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import OpenAI from 'openai';
+import { getLLM } from '../../lib/llm';
 import { createClient } from '@supabase/supabase-js';
 
 export const prerender = false;
@@ -133,8 +133,8 @@ export const POST: APIRoute = async ({ request }) => {
     return new Response(JSON.stringify({ error: 'imageUrl is required' }), { status: 400 });
   }
 
-  const apiKey = import.meta.env.OPENAI_API_KEY;
-  if (!apiKey) {
+  const llm = getLLM();
+  if (!llm) {
     return new Response(JSON.stringify({ error: 'Server configuration error' }), { status: 500 });
   }
 
@@ -149,12 +149,10 @@ export const POST: APIRoute = async ({ request }) => {
     return new Response(JSON.stringify({ error: 'out_of_credits' }), { status: 402 });
   }
 
-  const openai = new OpenAI({ apiKey });
-
   let response;
   try {
-    response = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+    response = await llm.client.chat.completions.create({
+      model: llm.model('gpt-4o-mini'),
       messages: [
       {
         role: 'system',
@@ -174,12 +172,12 @@ export const POST: APIRoute = async ({ request }) => {
         ],
       },
       ],
-      max_completion_tokens: 800,
+      ...llm.maxTokens(800),
     });
   } catch (err: any) {
     // Generation failed — give the reserved credit back.
     await supabase.rpc('refund_credit', { p_user_id: user.id });
-    return new Response(JSON.stringify({ error: err?.message || 'OpenAI error' }), { status: 502 });
+    return new Response(JSON.stringify({ error: err?.message || 'Generation failed' }), { status: 502 });
   }
 
   const prompt = response.choices[0]?.message?.content;
