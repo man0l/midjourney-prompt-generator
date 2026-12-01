@@ -1,4 +1,4 @@
 {
   "framework": "astro",
-  "buildCommand": "rm -rf node_modules/.vite .astro .vercel/output && astro build"
+  "buildCommand": "rm -rf node_modules/.vite .astro .vercel/output && astro build && node scripts/fix-vercel-runtime.mjs"
 }
