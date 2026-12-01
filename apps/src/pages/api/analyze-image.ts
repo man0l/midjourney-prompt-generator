@@ -4,55 +4,45 @@ import { createClient } from '@supabase/supabase-js';
 
 export const prerender = false;
 
-export const POST: APIRoute = async ({ request }) => {
-  const authHeader = request.headers.get('Authorization');
-  const token = authHeader?.replace('Bearer ', '');
-  if (!token) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
-  }
+type Target = 'midjourney' | 'universal' | 'chatgpt' | 'nano-banana' | 'flux' | 'stable-diffusion' | 'video';
+type Source = 'image' | 'video';
 
-  const supabase = createClient(
-    import.meta.env.PUBLIC_SUPABASE_URL,
-    import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
-    { global: { headers: { Authorization: `Bearer ${token}` } } }
-  );
+const TARGETS: Record<Target, { expert: string; output: string }> = {
+  midjourney: {
+    expert: 'You are a Midjourney prompt expert.',
+    output: 'Output ONLY the descriptive prompt text. No Midjourney parameters.',
+  },
+  universal: {
+    expert: 'You are an AI image prompt expert who writes prompts that work in Midjourney, ChatGPT image, Nano Banana, Flux and Stable Diffusion.',
+    output: 'Output ONLY the descriptive prompt text as flowing comma-separated phrases. No model-specific parameters.',
+  },
+  chatgpt: {
+    expert: 'You are a ChatGPT image generation (GPT Image) prompt expert.',
+    output: 'Output ONLY the prompt, written as clear natural-language sentences. Quote any text that appears in the image.',
+  },
+  'nano-banana': {
+    expert: 'You are a Google Nano Banana (Gemini image) prompt expert.',
+    output: 'Output ONLY the prompt, written as natural descriptive sentences (Nano Banana prefers narrative description over keyword lists). Quote any text that appears in the image.',
+  },
+  flux: {
+    expert: 'You are a Flux image prompt expert.',
+    output: 'Output ONLY the prompt. Flux favours precise photographic language: include lens, aperture, film stock and lighting setup when the image is photographic.',
+  },
+  'stable-diffusion': {
+    expert: 'You are a Stable Diffusion prompt expert.',
+    output: 'Output ONLY the prompt as comma-separated tags in SD order (subject, style, lighting, composition). Then on a new line write "Negative prompt:" followed by sensible negatives.',
+  },
+  video: {
+    expert: 'You are an AI video prompt expert for Veo 3, Sora 2, Kling, Seedance and Runway.',
+    output: 'Output ONLY a cinematic video prompt: visual style first, then subject and action, environment, camera movement and shot type, lighting, and pacing.',
+  },
+};
 
-  const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-  if (authError || !user) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
-  }
+function isTarget(v: unknown): v is Target {
+  return typeof v === 'string' && v in TARGETS;
+}
 
-  const { imageUrl } = await request.json();
-  if (!imageUrl) {
-    return new Response(JSON.stringify({ error: 'imageUrl is required' }), { status: 400 });
-  }
-
-  const apiKey = import.meta.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    return new Response(JSON.stringify({ error: 'Server configuration error' }), { status: 500 });
-  }
-
-  // Reserve one credit atomically BEFORE spending OpenAI tokens.
-  const { data: reserved, error: creditError } = await supabase.rpc('use_credit', {
-    p_user_id: user.id,
-  });
-  if (creditError) {
-    return new Response(JSON.stringify({ error: 'Credit check failed' }), { status: 500 });
-  }
-  if (reserved === null || reserved === -1) {
-    return new Response(JSON.stringify({ error: 'out_of_credits' }), { status: 402 });
-  }
-
-  const openai = new OpenAI({ apiKey });
-
-  let response;
-  try {
-    response = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
-      messages: [
-      {
-        role: 'system',
-        content: `You are a Midjourney prompt expert. Your PRIMARY job is to capture the visual style so precisely that someone could regenerate the exact same look. Scene description is secondary — style is everything.
+const STYLE_GUIDE = `Your PRIMARY job is to capture the visual style so precisely that someone could regenerate the exact same look. Scene description is secondary — style is everything.
 
 ═══ STEP 1 — IDENTIFY THE STYLE DNA (always first, always thorough) ═══
 
@@ -99,16 +89,83 @@ octane render, unreal engine, v-ray, lumion, renderman, blender render, arnold r
 studio lighting, professional lighting, volumetric lighting, global illumination, ray tracing,
 masterpiece, award-winning, trending, ArtStation, DeviantArt, Behance,
 perfect composition, best quality, highest quality,
-ultra, super, hyper, insanely, extremely.
+ultra, super, hyper, insanely, extremely.`;
 
-Output ONLY the descriptive prompt text. No Midjourney parameters.`,
+function buildSystemPrompt(target: Target, source: Source): string {
+  const t = TARGETS[target];
+  const videoNote = source === 'video'
+    ? '\n\nThe image is a grid of frames sampled in order (left-to-right, top-to-bottom) from ONE video clip. Treat it as a single shot: infer the motion, the action that happens between frames, and the camera movement. Never describe it as a grid or collage.'
+    : '';
+  return `${t.expert} ${STYLE_GUIDE}${videoNote}\n\n${t.output}`;
+}
+
+function buildUserText(target: Target, source: Source): string {
+  if (target === 'midjourney' && source === 'image') {
+    return 'Analyze this image. Start with a precise, detailed style description (rendering technique, character design, color treatment, shading, studio/artist reference). Then describe the scene. Output the Midjourney prompt text only — no parameters.';
+  }
+  const what = source === 'video' ? 'these frames from a video clip' : 'this image';
+  return `Analyze ${what}. Start with a precise, detailed style description (rendering technique, character design, color treatment, shading, studio/artist reference). Then describe the scene. ${TARGETS[target].output}`;
+}
+
+export const POST: APIRoute = async ({ request }) => {
+  const authHeader = request.headers.get('Authorization');
+  const token = authHeader?.replace('Bearer ', '');
+  if (!token) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+  }
+
+  const supabase = createClient(
+    import.meta.env.PUBLIC_SUPABASE_URL,
+    import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
+    { global: { headers: { Authorization: `Bearer ${token}` } } }
+  );
+
+  const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+  if (authError || !user) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+  }
+
+  const body = await request.json();
+  const imageUrl: string | undefined = body?.imageUrl;
+  const target: Target = isTarget(body?.target) ? body.target : 'midjourney';
+  const source: Source = body?.source === 'video' ? 'video' : 'image';
+  if (!imageUrl) {
+    return new Response(JSON.stringify({ error: 'imageUrl is required' }), { status: 400 });
+  }
+
+  const apiKey = import.meta.env.OPENAI_API_KEY;
+  if (!apiKey) {
+    return new Response(JSON.stringify({ error: 'Server configuration error' }), { status: 500 });
+  }
+
+  // Reserve one credit atomically BEFORE spending OpenAI tokens.
+  const { data: reserved, error: creditError } = await supabase.rpc('use_credit', {
+    p_user_id: user.id,
+  });
+  if (creditError) {
+    return new Response(JSON.stringify({ error: 'Credit check failed' }), { status: 500 });
+  }
+  if (reserved === null || reserved === -1) {
+    return new Response(JSON.stringify({ error: 'out_of_credits' }), { status: 402 });
+  }
+
+  const openai = new OpenAI({ apiKey });
+
+  let response;
+  try {
+    response = await openai.chat.completions.create({
+      model: 'gpt-4o-mini',
+      messages: [
+      {
+        role: 'system',
+        content: buildSystemPrompt(target, source),
       },
       {
         role: 'user',
         content: [
           {
             type: 'text',
-            text: 'Analyze this image. Start with a precise, detailed style description (rendering technique, character design, color treatment, shading, studio/artist reference). Then describe the scene. Output the Midjourney prompt text only — no parameters.',
+            text: buildUserText(target, source),
           },
           {
             type: 'image_url',

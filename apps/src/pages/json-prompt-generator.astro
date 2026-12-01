@@ -1,0 +1,171 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SimplePromptTool from '../components/SimplePromptTool';
+import PricingSection from '../components/PricingSection';
+
+Astro.response.headers.set('Cache-Control', 's-maxage=300, stale-while-revalidate=3600');
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is this JSON prompt generator free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. You get 3 free generations per day with no sign-up."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which AI models accept JSON prompts?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Veo 3 and 3.1, Sora 2, Nano Banana, Kling, Seedance, Midjourney and ChatGPT image all read JSON-structured prompts as text."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are JSON prompts better than normal prompts?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not always better, but more controllable and repeatable. That makes them ideal for ads, product shots and series that need consistency."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is the output valid JSON?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. The generator outputs pretty-printed, valid JSON ready to paste."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I convert an existing video to a JSON prompt?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Run it through video to prompt first, then paste the result here."
+      }
+    }
+  ]
+};
+---
+<Layout
+  title="JSON Prompt Generator — Free JSON Prompts for Veo 3, Sora 2 & Nano Banana"
+  description="Free JSON prompt generator: convert any idea into a structured JSON prompt for Veo 3, Sora 2, Nano Banana, Kling, Seedance and Midjourney. Includes templates and examples. No sign-up."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+
+  <!-- Hero Section -->
+  <section class="px-6 pt-14 pb-10 text-center border-b-2 border-[#1c1c1c]">
+    <h1 class="text-5xl font-bold text-[#1a1a1a] leading-tight mb-5">JSON Prompt Generator</h1>
+    <p class="text-[#6b6559] text-lg max-w-2xl mx-auto mb-8 leading-relaxed">
+      Turn a plain idea into a structured <strong>JSON prompt</strong> with subject, action, setting, camera, lighting, style, audio and negatives, each in its own field. JSON prompts give you precise, repeatable control over Veo 3, Sora 2, Nano Banana, Kling and Seedance.
+    </p>
+    <a href="#root" class="inline-block px-10 py-4 bg-[#f0b429] border-2 border-[#1c1c1c] rounded-xl font-bold text-[#1a1a1a] text-lg hover:brightness-95 transition-all">
+      Generate JSON Prompt — Free
+    </a>
+    <p class="text-[#6b6559] text-sm mt-3">3 free generations per day — no credit card required</p>
+  </section>
+
+  <div id="root">
+    <SimplePromptTool
+      client:only="react"
+      seoTitle="JSON Prompt Generator"
+      seoDescription="Convert ideas into structured JSON prompts for AI image and video models."
+      inputPlaceholder="Describe your scene and target model... e.g. Veo 3: a barista making latte art in a sunny cafe, slow push-in, ASMR milk steaming sound"
+      buttonLabel="Generate JSON Prompt"
+      toolType="json-prompt"
+    />
+  </div>
+
+  <div class="px-6 py-12 space-y-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="border border-[#c8c0a8] rounded-xl p-6">
+        <h2 class="text-lg font-bold text-[#1a1a1a] mb-3">Why Use JSON Prompts?</h2>
+        <p class="text-[#6b6559] text-sm leading-relaxed">
+          A paragraph prompt mixes everything together, so the model has to guess what matters. A JSON prompt separates the subject, camera, lighting and audio into labelled fields, which makes outputs more consistent and makes it easy to change one thing at a time, such as swapping the camera move while keeping everything else. That is why <strong>Veo 3 JSON prompts</strong> became popular for ads and UGC-style videos.
+        </p>
+      </div>
+      <div class="border border-[#c8c0a8] rounded-xl p-6">
+        <h2 class="text-lg font-bold text-[#1a1a1a] mb-4">Fields in Your JSON Prompt</h2>
+        <div class="space-y-3">
+          <div class="flex items-start gap-2"><span class="mt-0.5">🎯</span><p class="text-[#6b6559] text-sm">subject, action, setting</p></div>
+          <div class="flex items-start gap-2"><span class="mt-0.5">🎥</span><p class="text-[#6b6559] text-sm">camera: shot, angle, lens, movement</p></div>
+          <div class="flex items-start gap-2"><span class="mt-0.5">💡</span><p class="text-[#6b6559] text-sm">lighting, color_palette, mood, style</p></div>
+          <div class="flex items-start gap-2"><span class="mt-0.5">🔊</span><p class="text-[#6b6559] text-sm">audio, duration, aspect_ratio and negative (for video)</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="border border-[#c8c0a8] rounded-xl p-6">
+      <h2 class="text-xl font-bold text-[#1a1a1a] mb-3">How to Use a JSON Prompt</h2>
+      <p class="text-[#6b6559] text-sm leading-relaxed">
+        Generate the JSON, then paste it straight into the prompt box of Veo 3 (Gemini or Flow), Sora 2, Nano Banana, Kling or Seedance. The models read JSON as structured text. To iterate, edit a single field and regenerate, which is the main advantage over paragraph prompts. Mention your target model in the description so we include the right fields: audio and duration for video, and none for still images.
+      </p>
+    </div>
+
+    <div class="border border-[#c8c0a8] rounded-xl p-6">
+      <h2 class="text-lg font-bold text-[#1a1a1a] mb-3">JSON Prompt Example (Veo 3)</h2>
+      <div class="space-y-3">
+        <div class="bg-[#faf8f3] border border-[#e8e0cc] rounded-lg p-3">
+          <p class="text-[#1a1a1a] text-xs font-semibold mb-1">Product ad</p>
+          <p class="text-[#6b6559] text-xs font-mono leading-relaxed whitespace-pre-line">&#123;
+  &quot;subject&quot;: &quot;a matte black reusable water bottle with condensation droplets&quot;,
+  &quot;action&quot;: &quot;a hand places it on a wet rock as water splashes around it&quot;,
+  &quot;setting&quot;: &quot;mountain stream at sunrise&quot;,
+  &quot;camera&quot;: &#123; &quot;shot&quot;: &quot;close-up&quot;, &quot;movement&quot;: &quot;slow orbit&quot;, &quot;lens&quot;: &quot;macro 100mm&quot; &#125;,
+  &quot;lighting&quot;: &quot;warm low-angle sunrise backlight&quot;,
+  &quot;audio&quot;: &#123; &quot;sfx&quot;: &quot;rushing water, a gentle splash&quot;, &quot;music&quot;: &quot;none&quot; &#125;,
+  &quot;duration&quot;: &quot;8s&quot;,
+  &quot;aspect_ratio&quot;: &quot;9:16&quot;,
+  &quot;negative&quot;: &quot;no text, no logos, no people&#x27;s faces&quot;
+&#125;</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="border border-[#c8c0a8] rounded-xl p-6">
+      <h2 class="text-lg font-bold text-[#1a1a1a] mb-4">Frequently Asked Questions</h2>
+      <div class="space-y-4">
+        <div>
+          <p class="font-semibold text-[#1a1a1a] text-sm">Is this JSON prompt generator free?</p>
+          <p class="text-[#6b6559] text-xs mt-1">Yes. You get 3 free generations per day with no sign-up.</p>
+        </div>
+        <div>
+          <p class="font-semibold text-[#1a1a1a] text-sm">Which AI models accept JSON prompts?</p>
+          <p class="text-[#6b6559] text-xs mt-1">Veo 3 and 3.1, Sora 2, Nano Banana, Kling, Seedance, Midjourney and ChatGPT image all read JSON-structured prompts as text.</p>
+        </div>
+        <div>
+          <p class="font-semibold text-[#1a1a1a] text-sm">Are JSON prompts better than normal prompts?</p>
+          <p class="text-[#6b6559] text-xs mt-1">Not always better, but more controllable and repeatable. That makes them ideal for ads, product shots and series that need consistency.</p>
+        </div>
+        <div>
+          <p class="font-semibold text-[#1a1a1a] text-sm">Is the output valid JSON?</p>
+          <p class="text-[#6b6559] text-xs mt-1">Yes. The generator outputs pretty-printed, valid JSON ready to paste.</p>
+        </div>
+        <div>
+          <p class="font-semibold text-[#1a1a1a] text-sm">Can I convert an existing video to a JSON prompt?</p>
+          <p class="text-[#6b6559] text-xs mt-1">Run it through <a href="/video-to-prompt" class="underline">video to prompt</a> first, then paste the result here.</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-[#6b6559] text-sm text-center">Related tools: <a href="/veo-3-prompt-generator" class="underline decoration-[#f0b429] underline-offset-2 hover:text-[#f0b429]">Veo 3 Prompt Generator</a> · <a href="/sora-prompt-generator" class="underline decoration-[#f0b429] underline-offset-2 hover:text-[#f0b429]">Sora Prompt Generator</a> · <a href="/nano-banana-prompt-generator" class="underline decoration-[#f0b429] underline-offset-2 hover:text-[#f0b429]">Nano Banana Prompt Generator</a> · <a href="/video-to-prompt" class="underline decoration-[#f0b429] underline-offset-2 hover:text-[#f0b429]">Video to Prompt</a></p>
+
+    <a href="#root" class="block w-full py-4 bg-[#f0b429] border-2 border-[#1c1c1c] rounded-xl text-center font-bold text-[#1a1a1a] text-lg hover:brightness-95 transition-all">
+      Generate Your JSON Prompt
+    </a>
+  </div>
+
+  <PricingSection client:load priceIds={{
+    starterMonthly: import.meta.env.STRIPE_PRICE_STARTER_MONTHLY,
+    starterYearly: import.meta.env.STRIPE_PRICE_STARTER_YEARLY,
+    proMonthly: import.meta.env.STRIPE_PRICE_PRO_MONTHLY,
+    proYearly: import.meta.env.STRIPE_PRICE_PRO_YEARLY,
+    unlimitedMonthly: import.meta.env.STRIPE_PRICE_UNLIMITED_MONTHLY,
+    unlimitedYearly: import.meta.env.STRIPE_PRICE_UNLIMITED_YEARLY,
+  }} />
+</Layout>

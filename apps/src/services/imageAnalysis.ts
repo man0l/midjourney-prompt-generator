@@ -7,7 +7,16 @@ export interface ImageAnalysisResult {
   creditsRemaining: number | null;
 }
 
-export async function uploadAndAnalyzeImage(file: File): Promise<ImageAnalysisResult> {
+export type AnalysisTarget = 'midjourney' | 'universal' | 'chatgpt' | 'nano-banana' | 'flux' | 'stable-diffusion' | 'video';
+
+export interface AnalyzeOptions {
+  /** Which AI model the reverse-engineered prompt should be written for. Defaults to Midjourney. */
+  target?: AnalysisTarget;
+  /** 'video' when the image is a grid of frames sampled from a video clip. */
+  source?: 'image' | 'video';
+}
+
+export async function uploadAndAnalyzeImage(file: File, options: AnalyzeOptions = {}): Promise<ImageAnalysisResult> {
   const { data: { session }, error: authError } = await supabase.auth.getSession();
   if (authError || !session) {
     throw new Error('You must be logged in to upload images');
@@ -42,7 +51,7 @@ export async function uploadAndAnalyzeImage(file: File): Promise<ImageAnalysisRe
       'Content-Type': 'application/json',
       Authorization: `Bearer ${session.access_token}`,
     },
-    body: JSON.stringify({ imageUrl: publicUrl }),
+    body: JSON.stringify({ imageUrl: publicUrl, target: options.target, source: options.source }),
   });
 
   const data = await res.json();
