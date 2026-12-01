@@ -1,0 +1,153 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SimplePromptTool from '../components/SimplePromptTool';
+import PricingSection from '../components/PricingSection';
+
+Astro.response.headers.set('Cache-Control', 's-maxage=300, stale-while-revalidate=3600');
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is this Grok Imagine prompt generator free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. You get 3 free generations per day with no sign-up. A Grok Imagine image preview costs 2 credits."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it work for Grok Imagine video?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Mention motion or \"video\" in your description and the prompt will include action, camera movement and pacing."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What about spicy mode?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use the dedicated Grok spicy prompt generator."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Where do I use the prompt?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Paste it into Grok Imagine in the Grok app, on grok.com, or in X."
+      }
+    }
+  ]
+};
+---
+<Layout
+  title="Grok Imagine Prompt Generator — Free Grok Image & Video Prompts"
+  description="Free Grok Imagine prompt generator: create detailed prompts for xAI Grok Imagine images and videos, with a free preview, examples and tips. No sign-up."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+
+  <!-- Hero Section -->
+  <section class="px-6 pt-14 pb-10 text-center border-b-2 border-[#1c1c1c]">
+    <h1 class="text-5xl font-bold text-[#1a1a1a] leading-tight mb-5">Grok Imagine Prompt Generator</h1>
+    <p class="text-[#6b6559] text-lg max-w-2xl mx-auto mb-8 leading-relaxed">
+      Create vivid prompts for <strong>Grok Imagine</strong>, xAI's image and video generator. Describe your idea and get a detailed prompt with style, lighting, composition and motion, then preview it directly with Grok Imagine.
+    </p>
+    <a href="#root" class="inline-block px-10 py-4 bg-[#f0b429] border-2 border-[#1c1c1c] rounded-xl font-bold text-[#1a1a1a] text-lg hover:brightness-95 transition-all">
+      Generate Grok Imagine Prompt — Free
+    </a>
+    <p class="text-[#6b6559] text-sm mt-3">3 free generations per day — no credit card required</p>
+  </section>
+
+  <div id="root">
+    <SimplePromptTool
+      client:only="react"
+      seoTitle="Grok Imagine Prompt Generator"
+      seoDescription="Generate detailed prompts for Grok Imagine images and videos."
+      inputPlaceholder="Describe your image or video... e.g. a cyberpunk samurai standing in neon rain, slow camera push-in"
+      buttonLabel="Generate Grok Imagine Prompt"
+      toolType="grok-imagine"
+    />
+  </div>
+
+  <div class="px-6 py-12 space-y-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="border border-[#c8c0a8] rounded-xl p-6">
+        <h2 class="text-lg font-bold text-[#1a1a1a] mb-3">Why Use a Grok Imagine Prompt Generator?</h2>
+        <p class="text-[#6b6559] text-sm leading-relaxed">
+          Grok Imagine generates fast, so it is tempting to type a few words and hope. But short prompts give generic results. This generator expands your idea with the details that make the difference: a specific art style, lighting, composition and color palette, plus camera motion and pacing for video. You get better images on the first try.
+        </p>
+      </div>
+      <div class="border border-[#c8c0a8] rounded-xl p-6">
+        <h2 class="text-lg font-bold text-[#1a1a1a] mb-4">What Gets Added to Your Grok Imagine Prompt</h2>
+        <div class="space-y-3">
+          <div class="flex items-start gap-2"><span class="mt-0.5">🎨</span><p class="text-[#6b6559] text-sm">Art style or photographic look</p></div>
+          <div class="flex items-start gap-2"><span class="mt-0.5">💡</span><p class="text-[#6b6559] text-sm">Lighting and color palette</p></div>
+          <div class="flex items-start gap-2"><span class="mt-0.5">🖼️</span><p class="text-[#6b6559] text-sm">Composition and camera angle</p></div>
+          <div class="flex items-start gap-2"><span class="mt-0.5">🎬</span><p class="text-[#6b6559] text-sm">For video: action, camera movement and pacing</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="border border-[#c8c0a8] rounded-xl p-6">
+      <h2 class="text-xl font-bold text-[#1a1a1a] mb-3">Grok Imagine Prompt Tips</h2>
+      <p class="text-[#6b6559] text-sm leading-relaxed">
+        Lead with the subject, then the style, then the lighting. Keep one clear scene per prompt, especially for video. Replace vague adjectives ("cool", "epic") with concrete visuals ("rim-lit by magenta neon", "low-angle hero shot"). For video, describe a single action and one camera move. Want the bolder, unfiltered mode? Use our <a href="/grok-spicy-prompt-generator" class="underline">Grok spicy prompt generator</a>.
+      </p>
+    </div>
+
+    <div class="border border-[#c8c0a8] rounded-xl p-6">
+      <h2 class="text-lg font-bold text-[#1a1a1a] mb-3">Grok Imagine Prompt Examples</h2>
+      <div class="space-y-3">
+        <div class="bg-[#faf8f3] border border-[#e8e0cc] rounded-lg p-3">
+          <p class="text-[#1a1a1a] text-xs font-semibold mb-1">Image</p>
+          <p class="text-[#6b6559] text-xs font-mono leading-relaxed whitespace-pre-line">A cyberpunk samurai standing in neon rain on a Tokyo rooftop, rim-lit by magenta and cyan signs, reflective puddles, low-angle hero shot, cinematic anamorphic look, moody teal-and-pink palette</p>
+        </div>
+        <div class="bg-[#faf8f3] border border-[#e8e0cc] rounded-lg p-3">
+          <p class="text-[#1a1a1a] text-xs font-semibold mb-1">Video</p>
+          <p class="text-[#6b6559] text-xs font-mono leading-relaxed whitespace-pre-line">A golden retriever puppy chasing a soap bubble across a sunny backyard lawn, slow-motion, the camera tracks at puppy eye level, warm afternoon light, shallow depth of field</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="border border-[#c8c0a8] rounded-xl p-6">
+      <h2 class="text-lg font-bold text-[#1a1a1a] mb-4">Frequently Asked Questions</h2>
+      <div class="space-y-4">
+        <div>
+          <p class="font-semibold text-[#1a1a1a] text-sm">Is this Grok Imagine prompt generator free?</p>
+          <p class="text-[#6b6559] text-xs mt-1">Yes. You get 3 free generations per day with no sign-up. A Grok Imagine image preview costs 2 credits.</p>
+        </div>
+        <div>
+          <p class="font-semibold text-[#1a1a1a] text-sm">Does it work for Grok Imagine video?</p>
+          <p class="text-[#6b6559] text-xs mt-1">Yes. Mention motion or "video" in your description and the prompt will include action, camera movement and pacing.</p>
+        </div>
+        <div>
+          <p class="font-semibold text-[#1a1a1a] text-sm">What about spicy mode?</p>
+          <p class="text-[#6b6559] text-xs mt-1">Use the dedicated <a href="/grok-spicy-prompt-generator" class="underline">Grok spicy prompt generator</a>.</p>
+        </div>
+        <div>
+          <p class="font-semibold text-[#1a1a1a] text-sm">Where do I use the prompt?</p>
+          <p class="text-[#6b6559] text-xs mt-1">Paste it into Grok Imagine in the Grok app, on grok.com, or in X.</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-[#6b6559] text-sm text-center">Related tools: <a href="/grok-spicy-prompt-generator" class="underline decoration-[#f0b429] underline-offset-2 hover:text-[#f0b429]">Grok Spicy Prompt Generator</a> · <a href="/grok-prompt-generator" class="underline decoration-[#f0b429] underline-offset-2 hover:text-[#f0b429]">Grok Prompt Generator</a> · <a href="/image-prompt-generator" class="underline decoration-[#f0b429] underline-offset-2 hover:text-[#f0b429]">Image Prompt Generator</a> · <a href="/ai-video-prompt-generator" class="underline decoration-[#f0b429] underline-offset-2 hover:text-[#f0b429]">AI Video Prompt Generator</a></p>
+
+    <a href="#root" class="block w-full py-4 bg-[#f0b429] border-2 border-[#1c1c1c] rounded-xl text-center font-bold text-[#1a1a1a] text-lg hover:brightness-95 transition-all">
+      Generate Your Grok Imagine Prompt
+    </a>
+  </div>
+
+  <PricingSection client:load priceIds={{
+    starterMonthly: import.meta.env.STRIPE_PRICE_STARTER_MONTHLY,
+    starterYearly: import.meta.env.STRIPE_PRICE_STARTER_YEARLY,
+    proMonthly: import.meta.env.STRIPE_PRICE_PRO_MONTHLY,
+    proYearly: import.meta.env.STRIPE_PRICE_PRO_YEARLY,
+    unlimitedMonthly: import.meta.env.STRIPE_PRICE_UNLIMITED_MONTHLY,
+    unlimitedYearly: import.meta.env.STRIPE_PRICE_UNLIMITED_YEARLY,
+  }} />
+</Layout>
