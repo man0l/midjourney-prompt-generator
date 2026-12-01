@@ -4,7 +4,7 @@ import tailwind from '@astrojs/tailwind';
 import vercel from '@astrojs/vercel/serverless';
 
 export default defineConfig({
-  site: 'https://midjourney-prompt-generator.eu',
+  site: 'https://www.midjourney-prompt-generator.eu',
   output: 'server',
   adapter: vercel({ maxDuration: 30 }),
   integrations: [

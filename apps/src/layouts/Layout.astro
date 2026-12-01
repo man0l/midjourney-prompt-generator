@@ -10,7 +10,12 @@ interface Props {
   description?: string;
 }
 const { title, description } = Astro.props;
-const canonicalURL = new URL(Astro.url.pathname, 'https://midjourney-prompt-generator.eu');
+// Canonical must match the live host (www) — the bare domain 307-redirects to www,
+// so a non-www canonical made Google treat every page as a duplicate.
+// Query strings (?ref=...) are dropped and trailing slashes normalised.
+const SITE_URL = 'https://www.midjourney-prompt-generator.eu';
+const canonicalPath = Astro.url.pathname.length > 1 ? Astro.url.pathname.replace(/\/+$/, '') : '/';
+const canonicalURL = new URL(canonicalPath, SITE_URL).href;
 ---
 <!doctype html>
 <html lang="en">
@@ -19,6 +24,7 @@ const canonicalURL = new URL(Astro.url.pathname, 'https://midjourney-prompt-gene
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
+    <meta property="og:url" content={canonicalURL} />
     <title>{title}</title>
     <!-- Google tag (gtag.js) -->
     <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-843XX9JN0R"></script>
